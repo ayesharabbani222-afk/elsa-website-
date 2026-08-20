@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Showcase</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .product-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .product-carousel {
+            display: flex;
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 0 20px;
+            height: 160px;
+            justify-content: space-between;
+        }
+
+        .product-card {
+            flex: 1;
+            position: relative;
+            pointer-events: auto !important;
+            text-align: center;
+            padding: 1rem;
+            transition: none !important;
+            cursor: pointer;
+            min-width: 200px;
+            margin: 0 5px;
+            display: block;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 8px;
+        }
+
+        .product-card:not(.active):hover {
+            background-color: #f8f9fa;
+        }
+
+        .product-card.active {
+            flex: 3;
+            background-color: rgba(255, 235, 59, 0.1);
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
+        }
+
+        .product-card .title {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .product-card.active .title {
+            color: #000;
+        }
+
+        .product-card .title i {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .product-card .extra,
+        .product-card .extrahide {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            margin-top: 1rem;
+            color: #333;
+        }
+
+        .product-card.active .extra,
+        .product-card.active .extrahide {
+            opacity: 1;
+        }
+
+        .product-card .indicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #eeff06;
+            transform-origin: left center;
+            opacity: 0;
+        }
+
+        .product-card.active .indicator {
+            animation: slideAndHide 6s linear infinite;
+            animation-delay: 0.6s;
+        }
+
+        @keyframes slideAndHide {
+            0% {
+                transform: scaleX(0);
+                opacity: 1;
+            }
+            80% {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+            80.01% {
+                transform: scaleX(1);
+                opacity: 0;
+            }
+            100% {
+                transform: scaleX(1);
+                opacity: 0;
+            }
+        }
+
+        /* Additional content section */
+        .content-section {
+            padding: 60px 20px;
+            background-color: #f8f9fa;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .content-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .content-card-body {
+            padding: 20px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .hero-text {
+                font-size: 1.5rem;
+            }
+
+            .product-carousel {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .product-card {
+                display: block;
+                flex: none;
+                width: 80%;
+                min-width: 80%;
+                margin-right: 10px;
+            }
+
+            .product-card.active {
+                background-color: rgba(255, 235, 59, 0.1);
+            }
+
+            .product-card .indicator {
+                height: 3px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-container {
+                height: 500px;
+            }
+            
+            .hero-text {
+                font-size: 1.25rem;
+            }
+
+            .product-card .title {
+                font-size: 0.9rem;
+            }
+
+            .product-card .extra,
+            .product-card .extrahide {
+                font-size: 0.9rem;
+            }
+
+            .content-section {
+                padding: 40px 15px;
+            }
+        }
+
+        .hero-image {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(0px);
+            transition: filter 0.3s ease;
+        }
+
+        .hero-text {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+       
+    <section class="content-section">
+        <div class="container">
+            <h2 class="text-center mb-4">Discover More Products</h2>
+            <p class="text-center text-muted mb-5">Explore our wide range of high-quality products designed for every need</p>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?electronics" alt="Electronics">
+                    <div class="content-card-body">
+                        <h3>Smart Electronics</h3>
+                        <p>Cutting-edge technology for modern living with intuitive interfaces and smart features.</p>
+                        <a href="#" class="btn btn-primary">View Collection</a>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?home,appliance" alt="Home Appliances">
+                    <div class="content-card-body">
+                        <h3>Home Essentials</h3>
+                        <p>Make your home smarter with our energy-efficient and stylish appliances.</p>
+                        <a href="#" class="btn btn-primary">Explore Now</a>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?fitness" alt="Fitness Gear">
+                    <div class="content-card-body">
+                        <h3>Fitness Gear</h3>
+                        <p>Professional-grade equipment to help you achieve your fitness goals at home.</p>
+                        <a href="#" class="btn btn-primary">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="products">
+        <div class="product-container">
+            <div class="product-carousel">
+                <!-- Product Cards with random Unsplash images -->
+                <div class="product-card active" data-index="0" 
+                     data-hero-img="https://source.unsplash.com/random/800x600/?premium,product" 
+                     data-hero-text="Premium Collection">
+                    <a href="#" class="title-link" style="text-decoration: none; color: inherit;">
+                        <div class="title">
+                            Premium Collection <i class="bi bi-arrow-right-circle fs-3 extrahide"></i>
+                        </div>
+                    </a>
+                    <div class="extra">
+                        <p class="mb-2">Exclusive high-end products with luxury features</p>
+                    </div>
+                    <div class="indicator"></div>
+                </div>
+                
+                <div class="product-card" data-index="1" 
+                     data-hero-img="https://source.unsplash.com/random/800x600/?standard,product" 
+                     data-hero-text="Standard Series">
+                    <a href="#" class="title-link" style="text-decoration: none; color: inherit;">
+                        <div class="title">
+                            Standard Series <i class="bi bi-arrow-right-circle fs-3 extrahide"></i>
+                        </div>
+                    </a>
+                    <div class="extra">
+                        <p class="mb-2">Reliable quality for everyday excellence</p>
+                    </div>
+                    <div class="indicator"></div>
+                </div>
+                
+                <div class="product-card" data-index="2" 
+                     data-hero-img="https://source.unsplash.com/random/800x600/?budget,product" 
+                     data-hero-text="Essential Line">
+                    <a href="#" class="title-link" style="text-decoration: none; color: inherit;">
+                        <div class="title">
+                            Essential Line <i class="bi bi-arrow-right-circle fs-3 extrahide"></i>
+                        </div>
+                    </a>
+                    <div class="extra">
+                        <p class="mb-2">Affordable solutions without compromising quality</p>
+                    </div>
+                    <div class="indicator"></div>
+                </div>
+            </div>
+
+            <div id="hero" class="hero-image">
+                <img id="hero-img" src="https://source.unsplash.com/random/800x600/?premium,product" 
+                     alt="Featured product">
+                <h1 id="hero-text" class="hero-text">Premium Collection</h1>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="content-section">
+        <div class="container">
+            <h2 class="text-center mb-4">Discover More Products</h2>
+            <p class="text-center text-muted mb-5">Explore our wide range of high-quality products designed for every need</p>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?electronics" alt="Electronics">
+                    <div class="content-card-body">
+                        <h3>Smart Electronics</h3>
+                        <p>Cutting-edge technology for modern living with intuitive interfaces and smart features.</p>
+                        <a href="#" class="btn btn-primary">View Collection</a>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?home,appliance" alt="Home Appliances">
+                    <div class="content-card-body">
+                        <h3>Home Essentials</h3>
+                        <p>Make your home smarter with our energy-efficient and stylish appliances.</p>
+                        <a href="#" class="btn btn-primary">Explore Now</a>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <img src="https://source.unsplash.com/random/400x300/?fitness" alt="Fitness Gear">
+                    <div class="content-card-body">
+                        <h3>Fitness Gear</h3>
+                        <p>Professional-grade equipment to help you achieve your fitness goals at home.</p>
+                        <a href="#" class="btn btn-primary">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.product-card');
+            let current = 0;
+            let interval;
+
+            function activate(idx) {
+                // Clear existing interval
+                clearInterval(interval);
+                
+                // Toggle active class
+                cards.forEach(c => c.classList.remove('active'));
+                const card = cards[idx];
+                card.classList.add('active');
+
+                // Update hero image & text from data-attributes
+                const heroImg = document.getElementById('hero-img');
+                const heroText = document.getElementById('hero-text');
+                heroImg.src = card.getAttribute('data-hero-img') + '&t=' + new Date().getTime();
+                heroText.textContent = card.getAttribute('data-hero-text');
+
+                // Restart auto-rotation
+                startAutoRotation();
+            }
+
+            function startAutoRotation() {
+                interval = setInterval(() => {
+                    current = (current + 1) % cards.length;
+                    activate(current);
+                }, 6500);
+            }
+
+            // Hover to select
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    current = parseInt(card.dataset.index);
+                    activate(current);
+                });
+            });
+
+            // Initialize on load
+            activate(current);
+
+            // Pause on hero hover
+            const hero = document.getElementById('hero');
+            hero.addEventListener('mouseenter', () => {
+                clearInterval(interval);
+            });
+            
+            hero.addEventListener('mouseleave', () => {
+                startAutoRotation();
+            });
+        });
+    </script>
+</body>
+</html>

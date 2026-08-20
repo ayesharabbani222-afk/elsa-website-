@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/cfsmartt/public_html
+    - /bin/rsync -av --exclude="database/database.sqlite" --exclude="node_modules" --exclude=".git" --exclude="update.zip" * $DEPLOYPATH
